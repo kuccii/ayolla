@@ -136,6 +136,7 @@ export const db = {
         email: profile.email,
         role: profile.role,
         name: profile.name,
+        full_name: profile.name,
         ...profile,
       };
     },
@@ -224,7 +225,7 @@ export const db = {
   integrations: {
     Core: {
       async UploadFile({ file, fileName }) {
-        const filePath = `${Date.now()}-${fileName || file.name}`;
+        const filePath = `${crypto.randomUUID()}-${Date.now()}-${fileName || file.name}`;
         const { data, error } = await supabase.storage
           .from('company-files')
           .upload(filePath, file);
@@ -236,22 +237,41 @@ export const db = {
       },
 
       async TranscribeAudio({ audio_url }) {
-        const result = await transcribeAudio(audio_url);
-        const { data: interactions } = await supabase
-          .from('interactions')
-          .select('id')
-          .eq('recording_url', audio_url)
-          .limit(1);
-        if (interactions && interactions.length > 0) {
-          await supabase
+        try {
+          const result = await transcribeAudio(audio_url);
+          const { data: interactions } = await supabase
             .from('interactions')
-            .update({ transcript: result.transcript, transcript_status: 'completed' })
-            .eq('id', interactions[0].id);
+            .select('id')
+            .eq('recording_url', audio_url)
+            .limit(1);
+          if (interactions && interactions.length > 0) {
+            await supabase
+              .from('interactions')
+              .update({ transcript: result.transcript, transcript_status: 'completed' })
+              .eq('id', interactions[0].id);
+          }
+          return result;
+        } catch (err) {
+          const { data: interactions } = await supabase
+            .from('interactions')
+            .select('id')
+            .eq('recording_url', audio_url)
+            .limit(1);
+          if (interactions && interactions.length > 0) {
+            await supabase
+              .from('interactions')
+              .update({ transcript_status: 'failed' })
+              .eq('id', interactions[0].id);
+          }
+          throw err;
         }
-        return result;
       },
 
       async ExtractDataFromUploadedFile({ file_url, json_schema }) {
+        // TODO: json_schema is currently accepted but not applied. Wire up
+        // schema-driven extraction/validation of the parsed CSV rows before
+        // returning data (e.g. map columns, coerce types, or validate against
+        // the provided JSON schema) once the backend contract is finalized.
         const response = await fetch(file_url);
         const csvText = await response.text();
         const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });

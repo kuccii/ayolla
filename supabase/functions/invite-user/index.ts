@@ -7,14 +7,45 @@ serve(async (req) => {
   if (cors) return cors;
 
   try {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 401,
+      });
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+
+    // Caller-scoped client: validates the JWT and resolves auth.uid() for is_admin()
+    const callerClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false },
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const { data: caller, error: callerError } = await callerClient.auth.getUser();
+    if (callerError || !caller.user) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 401,
+      });
+    }
+
+    const { data: isAdmin, error: adminError } = await callerClient.rpc('is_admin');
+    if (adminError || !isAdmin) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: admin access required to invite users' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 }
+      );
+    }
+
     const { email, role } = await req.json();
     if (!email || !role) {
       throw new Error('email and role are required');
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     // Create user via Admin API

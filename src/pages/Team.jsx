@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 
 import React, { useState, useEffect } from "react";
+import { useAuth } from "@/lib/AuthContext";
 
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { useToast } from "@/components/ui/use-toast";
 import ErrorState from "@/components/common/ErrorState";
 
 export default function Team() {
+  const { user } = useAuth();
   const [users, setUsers] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +40,27 @@ export default function Team() {
   };
   useEffect(() => { load(); }, []);
 
-  const userName = (id) => users.find((u) => u.id === id)?.full_name || "Unassigned";
+  if (user?.role !== "admin") {
+    return (
+      <div>
+        <PageHeader title="Team" subtitle="Manage team members and client assignments." />
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <div className="text-center max-w-sm px-6">
+            <div className="w-14 h-14 rounded-2xl bg-rose-50 flex items-center justify-center mx-auto mb-5">
+              <Shield className="w-7 h-7 text-rose-400" />
+            </div>
+            <h1 className="text-lg font-semibold text-slate-900">Access restricted</h1>
+            <p className="text-sm text-slate-500 mt-1.5">
+              Only administrators can view and manage the team. Contact your administrator if you need access.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
+  const userName = (id) => users.find((u) => u.id === id)?.full_name || users.find((u) => u.id === id)?.name || "Unassigned";
 
   const assignManager = async (companyId, userId) => {
     await db.entities.Company.update(companyId, { assigned_account_manager_id: userId || null });
@@ -110,11 +132,11 @@ export default function Team() {
                   <div key={u.id} className="px-5 py-4 flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-sm font-semibold text-slate-600 shrink-0">
-                        {(u.full_name || u.email || "?").slice(0, 2).toUpperCase()}
+                        {(u.full_name || u.name || u.email || "?").slice(0, 2).toUpperCase()}
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-slate-900 flex items-center gap-1.5">
-                          {u.full_name || u.email}
+                          {u.full_name || u.name || u.email}
                           {u.role === "admin" && <Shield className="w-3.5 h-3.5 text-indigo-500" />}
                         </div>
                         <div className="text-xs text-slate-400 truncate">
@@ -150,7 +172,7 @@ export default function Team() {
                     <Select value={c.assigned_account_manager_id || ""} onValueChange={(v) => assignManager(c.id, v)}>
                       <SelectTrigger><SelectValue placeholder="Assign manager" /></SelectTrigger>
                       <SelectContent>
-                        {users.map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name || u.email}</SelectItem>)}
+                        {users.map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name || u.name || u.email}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
