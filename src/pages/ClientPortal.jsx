@@ -9,7 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import ErrorState from "@/components/common/ErrorState";
 import { SkeletonStat, SkeletonList } from "@/components/common/SkeletonCard";
 import { useFetch } from "@/hooks/useFetch";
-import { STATUS_STYLES, STAGE_STYLES, CAMPAIGN_STATUS_STYLES, fmtDuration } from "@/lib/format";
+import { STATUS_STYLES, CAMPAIGN_STATUS_STYLES, fmtDuration } from "@/lib/format";
 import { format } from "date-fns";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,

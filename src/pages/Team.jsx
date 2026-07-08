@@ -3,14 +3,11 @@ import { db } from '@/lib/db';
 import React, { useState, useEffect } from "react";
 
 import PageHeader from "@/components/layout/PageHeader";
-import StatCard from "@/components/common/StatCard";
-import StatusBadge from "@/components/common/StatusBadge";
-import { STATUS_STYLES, STAGE_STYLES } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Mail, Check, UserPlus, Shield } from "lucide-react";
+import { UserPlus, Shield } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import ErrorState from "@/components/common/ErrorState";
 
