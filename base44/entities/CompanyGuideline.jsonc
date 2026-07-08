@@ -1,0 +1,36 @@
+{
+  "name": "CompanyGuideline",
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "description": "Owning company"
+    },
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "calling",
+        "data_management",
+        "onboarding",
+        "compliance",
+        "general"
+      ],
+      "default": "general"
+    },
+    "content": {
+      "type": "string",
+      "description": "Rich text guideline content"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "company_id",
+    "title"
+  ]
+}

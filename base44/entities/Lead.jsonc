@@ -1,0 +1,51 @@
+{
+  "name": "Lead",
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "description": "Owning client company"
+    },
+    "full_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "description": "import, inbound_call, web_form, referral"
+    },
+    "lifecycle_stage": {
+      "type": "string",
+      "enum": [
+        "new",
+        "contacted",
+        "qualified",
+        "customer",
+        "lost"
+      ],
+      "default": "new"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "do_not_contact": {
+      "type": "boolean",
+      "default": false
+    },
+    "owning_agent_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "company_id"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "Company",
+  "type": "object",
+  "properties": {
+    "legal_name": {
+      "type": "string",
+      "description": "Legal registered name"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Display name"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "contract_type": {
+      "type": "string",
+      "enum": [
+        "support",
+        "outreach",
+        "both"
+      ],
+      "default": "outreach"
+    },
+    "contract_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "contract_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "billing_model": {
+      "type": "string",
+      "enum": [
+        "per_seat",
+        "per_call",
+        "retainer",
+        "commission"
+      ],
+      "default": "retainer"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "prospect",
+        "active",
+        "paused",
+        "churned"
+      ],
+      "default": "prospect"
+    },
+    "sla_response_time_mins": {
+      "type": "number",
+      "description": "SLA response time in minutes"
+    },
+    "assigned_account_manager_id": {
+      "type": "string",
+      "description": "User id of internal account manager"
+    },
+    "inbound_phone_number": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "display_name",
+    "contract_type"
+  ]
+}

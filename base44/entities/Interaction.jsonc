@@ -1,0 +1,99 @@
+{
+  "name": "Interaction",
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "description": "Owning client company"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "outbound",
+        "inbound"
+      ],
+      "default": "outbound"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "call",
+        "email",
+        "sms",
+        "chat",
+        "social"
+      ],
+      "default": "call"
+    },
+    "campaign_id": {
+      "type": "string"
+    },
+    "lead_id": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string",
+      "description": "User id of handling agent"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "attempted",
+        "connected",
+        "no_answer",
+        "voicemail",
+        "completed",
+        "escalated"
+      ],
+      "default": "attempted"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "converted",
+        "follow_up_needed",
+        "not_interested",
+        "resolved",
+        "unresolved",
+        "n_a"
+      ],
+      "default": "n_a"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_seconds": {
+      "type": "number"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "recording_url": {
+      "type": "string",
+      "description": "Uploaded audio file url"
+    },
+    "transcript": {
+      "type": "string",
+      "description": "Auto-generated transcription of the recording"
+    },
+    "transcript_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed"
+      ],
+      "description": "Transcription pipeline status"
+    }
+  },
+  "required": [
+    "company_id",
+    "direction",
+    "channel"
+  ]
+}
