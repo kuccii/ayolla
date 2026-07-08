@@ -31,3 +31,11 @@ dist-ssr
 .vite
 
 .superpowers/
+
+# Allow example env files
+!.env.example
+
+# Supabase
+supabase/.branches
+supabase/.temp
+supabase/.bun
