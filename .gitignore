@@ -39,3 +39,6 @@ dist-ssr
 supabase/.branches
 supabase/.temp
 supabase/.bun
+
+# Supabase functions build artifacts
+supabase/functions/*/.dfy
