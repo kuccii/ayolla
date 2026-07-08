@@ -17,7 +17,7 @@ ALTER TABLE companies ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins can do everything on companies"
   ON companies FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (public.is_admin());
 
 CREATE POLICY "Agents can view companies"
   ON companies FOR SELECT

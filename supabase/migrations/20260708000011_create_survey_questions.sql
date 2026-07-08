@@ -15,4 +15,4 @@ ALTER TABLE survey_questions ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins can do everything on survey_questions"
   ON survey_questions FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (public.is_admin());

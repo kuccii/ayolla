@@ -16,7 +16,7 @@ ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins can do everything on leads"
   ON leads FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (public.is_admin());
 
 CREATE POLICY "Agents can view leads assigned to them"
   ON leads FOR SELECT

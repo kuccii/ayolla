@@ -20,7 +20,7 @@ ALTER TABLE interactions ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins can do everything on interactions"
   ON interactions FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (public.is_admin());
 
 CREATE POLICY "Agents can view interactions they're part of"
   ON interactions FOR SELECT

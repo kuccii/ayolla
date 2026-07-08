@@ -15,7 +15,7 @@ ALTER TABLE client_contacts ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins can do everything on client_contacts"
   ON client_contacts FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (public.is_admin());
 
 CREATE POLICY "Agents can view client_contacts"
   ON client_contacts FOR SELECT

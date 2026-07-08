@@ -13,4 +13,4 @@ ALTER TABLE company_documents ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins can do everything on company_documents"
   ON company_documents FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (public.is_admin());
