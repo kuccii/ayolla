@@ -1,3 +1,4 @@
+import Papa from 'papaparse';
 import { supabase } from './supabase';
 import { transcribeAudio, sendEmail } from './transcribe';
 
@@ -82,7 +83,7 @@ function createEntityAdapter(tableName) {
       if (error) throw error;
     },
 
-    async deleteMany(filters) {
+    async deleteMany(filters = {}) {
       let query = supabase.from(tableName).delete();
       for (const [key, value] of Object.entries(filters)) {
         query = query.eq(key, value);
@@ -148,7 +149,7 @@ export const db = {
     async loginWithProvider(provider, redirectTo = '/') {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: `${window.location.origin}/` },
+        options: { redirectTo: `${window.location.origin}${redirectTo}` },
       });
       if (error) throw error;
     },
@@ -176,6 +177,8 @@ export const db = {
           access_token: accessToken,
           refresh_token: session.refresh_token,
         });
+      } else {
+        console.warn('setToken: no active session to attach token to');
       }
     },
 
@@ -251,7 +254,6 @@ export const db = {
       async ExtractDataFromUploadedFile({ file_url, json_schema }) {
         const response = await fetch(file_url);
         const csvText = await response.text();
-        const Papa = await import('papaparse');
         const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
         return parsed.data;
       },
