@@ -66,7 +66,7 @@ export default function AgentDashboard() {
     }
   }, [timerRunning, timerStartedAt]);
 
-  const [endCallForm, setEndCallForm] = useState({ show: false, channel: "call", notes: "", outcome: "connected" });
+  const [endCallForm, setEndCallForm] = useState({ show: false, channel: "call", notes: "", outcome: "connected", lead_id: "" });
 
   if (loading) {
     return (
@@ -122,7 +122,7 @@ export default function AgentDashboard() {
     setTimerStartedAt(new Date());
     setTimerElapsed(0);
     setTimerRunning(true);
-    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected" });
+    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected", lead_id: "" });
   };
 
   const stopCall = () => {
@@ -132,15 +132,20 @@ export default function AgentDashboard() {
   };
 
   const cancelEndCall = () => {
-    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected" });
+    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected", lead_id: "" });
     setTimerElapsed(0);
     setTimerStartedAt(null);
   };
 
   const submitEndCall = async () => {
     const now = new Date().toISOString();
+    const companyId = endCallForm.lead_id
+      ? leads.find((l) => l.id === endCallForm.lead_id)?.company_id || null
+      : null;
     await db.entities.Interaction.create({
       agent_id: user.id,
+      company_id: companyId,
+      lead_id: endCallForm.lead_id || null,
       started_at: timerStartedAt.toISOString(),
       ended_at: now,
       duration_seconds: timerElapsed,
@@ -149,7 +154,7 @@ export default function AgentDashboard() {
       outcome: endCallForm.outcome,
       status: "completed",
     });
-    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected" });
+    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected", lead_id: "" });
     setTimerElapsed(0);
     setTimerStartedAt(null);
     refetch();
@@ -200,7 +205,7 @@ export default function AgentDashboard() {
             <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Priority</span>
           </div>
           {myDayItems.length === 0 ? (
-            <EmptyState icon={CheckCircle2} title="All caught up!" description="No items for today." />
+            <EmptyState icon={CheckCircle2} title="All caught up!" description="Tasks with due dates and leads needing follow-up will appear here automatically. Create a task or log an interaction to get started." />
           ) : (
             <div className="divide-y divide-slate-100">
               {myDayItems.map((item) => (
@@ -395,6 +400,16 @@ export default function AgentDashboard() {
                   <option value="call">Call</option>
                   <option value="email">Email</option>
                   <option value="sms">SMS</option>
+                </select>
+                <select
+                  value={endCallForm.lead_id}
+                  onChange={(e) => setEndCallForm({ ...endCallForm, lead_id: e.target.value })}
+                  className="w-full text-xs border border-slate-200 rounded-md px-2 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                >
+                  <option value="">No lead</option>
+                  {leads.filter((l) => l.lifecycle_stage !== "customer" && l.lifecycle_stage !== "lost").map((l) => (
+                    <option key={l.id} value={l.id}>{l.full_name || l.phone || l.email}</option>
+                  ))}
                 </select>
                 <select
                   value={endCallForm.outcome}

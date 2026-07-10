@@ -1,0 +1,9 @@
+{
+  "name": "OpsCore — Operations Command Center",
+  "short_name": "OpsCore",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "icons": []
+}

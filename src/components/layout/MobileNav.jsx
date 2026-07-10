@@ -1,13 +1,14 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
-import { LayoutDashboard, PhoneCall, ListChecks, Briefcase } from "lucide-react";
+import { LayoutDashboard, PhoneCall, ListChecks, Briefcase, Settings as SettingsIcon } from "lucide-react";
 
 const ADMIN_NAV = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/companies", label: "Clients", icon: Briefcase },
   { to: "/interactions", label: "Calls", icon: PhoneCall },
   { to: "/tasks", label: "Tasks", icon: ListChecks },
+  { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 const AGENT_NAV = [
@@ -15,6 +16,7 @@ const AGENT_NAV = [
   { to: "/leads", label: "Leads", icon: Briefcase },
   { to: "/interactions", label: "Calls", icon: PhoneCall },
   { to: "/tasks", label: "Tasks", icon: ListChecks },
+  { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 export default function MobileNav() {
