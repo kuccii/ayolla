@@ -1,9 +1,12 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 
 serve(async (req) => {
-  const cors = handleCors(req);
-  if (cors) return cors;
+  const corsResult = handleCors(req);
+  if (corsResult) return corsResult.response;
+
+  const origin = req.headers.get('Origin') || '';
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     const { to, subject, body } = await req.json();
@@ -16,6 +19,8 @@ serve(async (req) => {
       throw new Error('RESEND_API_KEY not configured');
     }
 
+    const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS') || 'noreply@example.com';
+
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -23,7 +28,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'reports@example.com', // TODO: replace with verified Resend domain
+        from: fromAddress,
         to,
         subject,
         html: body,

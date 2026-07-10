@@ -109,7 +109,7 @@ export default function ClientPortal() {
   const byDay = (() => {
     const m = {};
     interactions.forEach((i) => {
-      const d = format(new Date(i.started_at || i.created_date), "MMM d");
+      const d = format(new Date(i.started_at || i.created_at), "MMM d");
       m[d] = (m[d] || 0) + 1;
     });
     return Object.entries(m).slice(-14).map(([name, count]) => ({ name, count }));
@@ -225,7 +225,7 @@ export default function ClientPortal() {
                   </div>
                   <div className="flex items-center gap-3 text-xs text-slate-500">
                     {ct.email && <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {ct.email}</span>}
-                    {ct.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {ct.phone}</span>}
+                    {ct.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> <a href={`tel:${ct.phone}`} className="hover:text-indigo-600 underline decoration-dotted underline-offset-2">{ct.phone}</a></span>}
                   </div>
                 </div>
               ))}

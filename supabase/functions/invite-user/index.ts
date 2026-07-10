@@ -1,10 +1,13 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 
 serve(async (req) => {
-  const cors = handleCors(req);
-  if (cors) return cors;
+  const corsResult = handleCors(req);
+  if (corsResult) return corsResult.response;
+
+  const origin = req.headers.get('Origin') || '';
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     const authHeader = req.headers.get('Authorization');
@@ -41,12 +44,27 @@ serve(async (req) => {
       );
     }
 
-    const { email, role } = await req.json();
+    const { email, role, user_id } = await req.json();
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    if (user_id) {
+      // Update existing user's role
+      if (!role) throw new Error('role is required');
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ role })
+        .eq('id', user_id);
+      if (profileError) throw profileError;
+      return new Response(JSON.stringify({ id: user_id }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200,
+      });
+    }
+
     if (!email || !role) {
       throw new Error('email and role are required');
     }
-
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     // Create user via Admin API
     const { data: user, error: createError } = await supabase.auth.admin.createUser({

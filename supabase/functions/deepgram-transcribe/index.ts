@@ -1,9 +1,12 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 
 serve(async (req) => {
-  const cors = handleCors(req);
-  if (cors) return cors;
+  const corsResult = handleCors(req);
+  if (corsResult) return corsResult.response;
+
+  const origin = req.headers.get('Origin') || '';
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     const { audio_url } = await req.json();

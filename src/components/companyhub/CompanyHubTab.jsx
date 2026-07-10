@@ -87,7 +87,7 @@ export default function CompanyHubTab({ companyId }) {
           </Button>
         </div>
         {guidelines.length === 0 ? (
-          <EmptyState icon={BookOpen} title="No guidelines" description="Add calling scripts, SOPs, and compliance rules." />
+          <EmptyState icon={BookOpen} title="No guidelines" description="Add calling scripts, SOPs, and compliance rules." actionLabel="Add guideline" onAction={() => { setEditGuideline(null); setGuidelineDialog(true); }} />
         ) : (
           <div className="divide-y divide-slate-100">
             {guidelines.map((g) => (
@@ -126,7 +126,7 @@ export default function CompanyHubTab({ companyId }) {
           </Button>
         </div>
         {questionnaires.length === 0 ? (
-          <EmptyState icon={ClipboardList} title="No questionnaires" description="Build survey scripts for agents to follow during calls." />
+          <EmptyState icon={ClipboardList} title="No questionnaires" description="Build survey scripts for agents to follow during calls." actionLabel="New questionnaire" onAction={() => { setEditQ(null); setQDialog(true); }} />
         ) : (
           <div className="divide-y divide-slate-100">
             {questionnaires.map((q) => (
@@ -187,7 +187,7 @@ export default function CompanyHubTab({ companyId }) {
           </Button>
         </div>
         {documents.length === 0 ? (
-          <EmptyState icon={FileText} title="No documents" description="Upload contracts, agreements, and reference documents." />
+          <EmptyState icon={FileText} title="No documents" description="Upload contracts, agreements, and reference documents." actionLabel="Upload document" onAction={() => { setEditDoc(null); setDocDialog(true); }} />
         ) : (
           <div className="divide-y divide-slate-100">
             {documents.map((d) => {
@@ -201,7 +201,7 @@ export default function CompanyHubTab({ companyId }) {
                     <div className="text-sm font-medium text-slate-900 truncate">{d.title}</div>
                     <div className="text-xs text-slate-400">
                       <span className="capitalize">{(d.document_type || "").replace(/_/g, " ")}</span>
-                      {d.created_date && ` · ${format(new Date(d.created_date), "MMM d, yyyy")}`}
+                      {d.created_at && ` · ${format(new Date(d.created_at), "MMM d, yyyy")}`}
                     </div>
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

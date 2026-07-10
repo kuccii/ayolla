@@ -72,7 +72,7 @@ export default function BulkImportDialog({ open, onOpenChange, defaultCompanyId,
     setFile(f); setError(""); setResult(null);
     setUploading(true);
     try {
-      const { file_url } = await db.integrations.Core.UploadFile({ file: f });
+      const { file_url } = await db.integrations.Core.UploadFile({ file: f, fileName: f.name });
       setFileUrl(file_url);
     } catch {
       setError("Failed to upload file. Please try again.");

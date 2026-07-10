@@ -55,6 +55,11 @@ export default function Interactions() {
     return () => unsub();
   }, [load]);
 
+  const visibleCompanies = useMemo(() => {
+    if (!isAgent) return companies;
+    return companies.filter((c) => c.assigned_account_manager_id === user?.id);
+  }, [companies, isAgent, user?.id]);
+
   const companyName = (id) => companies.find((c) => c.id === id)?.display_name || "—";
 
   const filtered = useMemo(() => {
@@ -97,7 +102,7 @@ export default function Interactions() {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All clients</SelectItem>
-                {companies.map((c) => <SelectItem key={c.id} value={c.id}>{c.display_name}</SelectItem>)}
+                {visibleCompanies.map((c) => <SelectItem key={c.id} value={c.id}>{c.display_name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -138,7 +143,8 @@ export default function Interactions() {
         open={dialog}
         onOpenChange={setDialog}
         interaction={editing}
-        companies={companies}
+        companies={visibleCompanies}
+        defaultCompanyId={null}
         onSaved={load}
       />
       <ConfirmDialog

@@ -37,7 +37,7 @@ export default function DocumentDialog({ open, onOpenChange, companyId, doc, onS
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await db.integrations.Core.UploadFile({ file });
+      const { file_url } = await db.integrations.Core.UploadFile({ file, fileName: file.name });
       set("file_url", file_url);
       if (!form.title) set("title", file.name.replace(/\.[^.]+$/, ""));
     } finally {

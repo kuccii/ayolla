@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import {
   LayoutDashboard, Building2, Users, Megaphone, PhoneCall,
-  BarChart3, ListChecks, UserCog, Briefcase,
+  BarChart3, ListChecks, UserCog, Briefcase, Settings as SettingsIcon,
 } from "lucide-react";
 
 const ADMIN_NAV = [
@@ -60,10 +60,22 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="p-4 border-t border-slate-100">
-        <div className="text-xs text-slate-400">Signed in as</div>
-        <div className="text-sm font-medium text-slate-700 truncate">{user?.full_name || user?.email}</div>
-        <div className="text-[11px] text-slate-400 capitalize">{user?.role}</div>
+      <div className="p-3 border-t border-slate-100 space-y-1">
+        <NavLink to="/settings"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              isActive ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+            }`
+          }
+        >
+          <SettingsIcon className="w-[18px] h-[18px]" />
+          Settings
+        </NavLink>
+        <div className="px-3 pt-1">
+          <div className="text-xs text-slate-400">Signed in as</div>
+          <div className="text-sm font-medium text-slate-700 truncate">{user?.full_name || user?.email}</div>
+          <div className="text-[11px] text-slate-400 capitalize">{user?.role}</div>
+        </div>
       </div>
     </aside>
   );

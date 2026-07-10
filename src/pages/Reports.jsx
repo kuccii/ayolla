@@ -63,7 +63,7 @@ export default function Reports() {
     const f = new Date(from); const t = new Date(to); t.setHours(23, 59, 59);
     return interactions.filter((i) => {
       if (company !== "all" && i.company_id !== company) return false;
-      const d = i.started_at ? new Date(i.started_at) : new Date(i.created_date);
+      const d = i.started_at ? new Date(i.started_at) : new Date(i.created_at);
       return d >= f && d <= t;
     });
   }, [interactions, company, from, to]);
@@ -84,7 +84,7 @@ export default function Reports() {
   const byDay = useMemo(() => {
     const m = {};
     filtered.forEach((i) => {
-      const d = format(new Date(i.started_at || i.created_date), "MMM d");
+      const d = format(new Date(i.started_at || i.created_at), "MMM d");
       m[d] = (m[d] || 0) + 1;
     });
     return Object.entries(m).slice(-14).map(([name, count]) => ({ name, count }));
@@ -100,7 +100,7 @@ export default function Reports() {
   const exportCsv = () => {
     const rows = [["Date", "Direction", "Channel", "Status", "Outcome", "Duration(s)"]];
     filtered.forEach((i) => rows.push([
-      i.started_at || i.created_date, i.direction, i.channel, i.status, i.outcome, i.duration_seconds || "",
+      i.started_at || i.created_at, i.direction, i.channel, i.status, i.outcome, i.duration_seconds || "",
     ]));
     if (view === "internal") rows[0].push("Agent");
     if (view === "internal") filtered.forEach((i, idx) => {

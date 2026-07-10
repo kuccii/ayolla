@@ -180,8 +180,8 @@ export default function Tasks() {
           </div>
         )}
       </div>
-      <TaskDialog open={dialog} onOpenChange={setDialog} task={editing} companies={companies} users={users} onSaved={load} />
-      <BulkImportDialog open={importDialog} onOpenChange={setImportDialog} lockedEntity="FollowUpTask" companies={companies} onDone={load} />
+      <TaskDialog open={dialog} onOpenChange={setDialog} task={editing} companies={companies} users={users} defaultCompanyId={null} onSaved={load} />
+      <BulkImportDialog open={importDialog} onOpenChange={setImportDialog} lockedEntity="FollowUpTask" defaultCompanyId={null} companies={companies} onDone={load} />
       <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(v) => !v && setDeleteTarget(null)}

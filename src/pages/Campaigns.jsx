@@ -75,8 +75,8 @@ export default function Campaigns() {
           </div>
         )}
       </div>
-      <CampaignDialog open={dialog} onOpenChange={setDialog} campaign={editing} companies={companies} onSaved={load} />
-      <BulkImportDialog open={importDialog} onOpenChange={setImportDialog} lockedEntity="Campaign" companies={companies} onDone={load} />
+      <CampaignDialog open={dialog} onOpenChange={setDialog} campaign={editing} companies={companies} defaultCompanyId={null} onSaved={load} />
+      <BulkImportDialog open={importDialog} onOpenChange={setImportDialog} lockedEntity="Campaign" defaultCompanyId={null} companies={companies} onDone={load} />
     </div>
   );
 }

@@ -81,6 +81,16 @@ export default function Team() {
     setInviting(false);
   };
 
+  const changeRole = async (userId, newRole) => {
+    try {
+      await db.users.updateRole(userId, newRole);
+      toast({ title: "Role updated", description: `User role changed to ${newRole}.` });
+      load();
+    } catch (err) {
+      toast({ title: "Failed to update role", description: err.message, variant: "destructive" });
+    }
+  };
+
   return (
     <div>
       <PageHeader title="Team" subtitle="Manage team members and client assignments." />
@@ -144,7 +154,15 @@ export default function Team() {
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 capitalize shrink-0">{u.role}</span>
+                    <div className="w-28 shrink-0">
+                      <Select value={u.role} onValueChange={(v) => changeRole(u.id, v)}>
+                        <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="agent">Agent</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 );
               })}

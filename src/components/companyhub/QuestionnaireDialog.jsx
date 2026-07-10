@@ -22,12 +22,21 @@ export default function QuestionnaireDialog({ open, onOpenChange, companyId, que
   const [description, setDescription] = useState("");
   const [questions, setQuestions] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
 
   React.useEffect(() => {
     if (open) {
       setTitle(questionnaire?.title || "");
       setDescription(questionnaire?.description || "");
-      setQuestions([]);
+      if (questionnaire?.id) {
+        setLoadingQuestions(true);
+        db.entities.SurveyQuestion.filter({ questionnaire_id: questionnaire.id }, "sort_order", 200)
+          .then((qs) => setQuestions(qs || []))
+          .catch(() => setQuestions([]))
+          .finally(() => setLoadingQuestions(false));
+      } else {
+        setQuestions([]);
+      }
     }
   }, [open, questionnaire]);
 
@@ -99,6 +108,9 @@ export default function QuestionnaireDialog({ open, onOpenChange, companyId, que
                 <Plus className="w-3.5 h-3.5 mr-1" /> Add question
               </Button>
             </div>
+            {loadingQuestions ? (
+              <div className="text-center py-4 text-sm text-slate-400">Loading questions...</div>
+            ) : (
             <div className="space-y-3">
               {questions.map((q, idx) => (
                 <div key={idx} className="border border-slate-200 rounded-lg p-3 space-y-2 bg-slate-50/50">
@@ -133,6 +145,7 @@ export default function QuestionnaireDialog({ open, onOpenChange, companyId, que
                 <p className="text-sm text-slate-400 text-center py-4">No questions added yet. Click "Add question" to start.</p>
               )}
             </div>
+            )}
           </div>
 
           <DialogFooter>

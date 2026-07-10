@@ -16,29 +16,33 @@ const ENTITY_TABLE_MAP = {
   User: 'profiles',
 };
 
+const SORT_FIELD_MAP = { created_date: 'created_at' };
+
 function createEntityAdapter(tableName) {
   return {
     async list(sort = '-created_at', limit = 100) {
-      const sortField = sort.startsWith('-') ? sort.slice(1) : sort;
+      let sortField = sort.startsWith('-') ? sort.slice(1) : sort;
       const ascending = !sort.startsWith('-');
+      sortField = SORT_FIELD_MAP[sortField] || sortField || 'created_at';
       const { data, error } = await supabase
         .from(tableName)
         .select('*')
-        .order(sortField || 'created_at', { ascending })
+        .order(sortField, { ascending })
         .limit(limit);
       if (error) throw error;
       return data || [];
     },
 
     async filter(filters = {}, sort = '-created_at', limit = 100) {
-      const sortField = sort.startsWith('-') ? sort.slice(1) : sort;
+      let sortField = sort.startsWith('-') ? sort.slice(1) : sort;
       const ascending = !sort.startsWith('-');
+      sortField = SORT_FIELD_MAP[sortField] || sortField || 'created_at';
       let query = supabase.from(tableName).select('*');
       for (const [key, value] of Object.entries(filters)) {
         query = query.eq(key, value);
       }
       const { data, error } = await query
-        .order(sortField || 'created_at', { ascending })
+        .order(sortField, { ascending })
         .limit(limit);
       if (error) throw error;
       return data || [];
@@ -110,7 +114,7 @@ function createEntityAdapter(tableName) {
           (payload) => callback(payload)
         )
         .subscribe();
-      return { unsubscribe: () => supabase.removeChannel(channel) };
+      return () => supabase.removeChannel(channel);
     },
   };
 }
@@ -123,12 +127,12 @@ export const db = {
     },
 
     async me() {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return null;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return null;
       const { data: profile } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user.id)
+        .eq('id', session.user.id)
         .single();
       if (!profile) return null;
       return {
@@ -289,7 +293,17 @@ export const db = {
       const { data, error } = await supabase.functions.invoke('invite-user', {
         body: { email, role },
       });
-      if (error) throw error;
+      if (error) throw new Error(error.message || 'Invitation failed');
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+
+    async updateRole(userId, role) {
+      const { data, error } = await supabase.functions.invoke('invite-user', {
+        body: { email: null, role, user_id: userId },
+      });
+      if (error) throw new Error(error.message || 'Failed to update role');
+      if (data?.error) throw new Error(data.error);
       return data;
     },
   },

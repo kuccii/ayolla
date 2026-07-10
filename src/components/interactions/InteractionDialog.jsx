@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Upload, CheckCircle2, Loader2 } from "lucide-react";
+import { Upload, CheckCircle2, Loader2, Phone, Mail } from "lucide-react";
 
 const EMPTY = {
   company_id: "", direction: "outbound", channel: "call", campaign_id: "",
@@ -72,8 +72,9 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
 
   const submit = async () => {
     setSaving(true);
-    let duration = form.duration_seconds ? Number(form.duration_seconds) : null;
-    if (!duration && form.started_at && form.ended_at) {
+    let duration = form.duration_seconds !== "" && form.duration_seconds !== null && form.duration_seconds !== undefined
+      ? Number(form.duration_seconds) : null;
+    if ((duration === null || isNaN(duration)) && form.started_at && form.ended_at) {
       duration = Math.max(0, Math.round((new Date(form.ended_at) - new Date(form.started_at)) / 1000));
     }
     const payload = {
@@ -145,6 +146,25 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{isEditing ? "Edit interaction" : "Log interaction"}</DialogTitle></DialogHeader>
         <div className="grid gap-4 py-2">
+          {!isEditing && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-medium text-slate-500 mr-0.5">Template:</span>
+              {[
+                { label: "Cold call", icon: Phone, vals: { channel: "call", direction: "outbound", outcome: "n_a" } },
+                { label: "Follow-up", icon: Phone, vals: { channel: "call", direction: "outbound", outcome: "follow_up_needed" } },
+                { label: "Welcome email", icon: Mail, vals: { channel: "email", direction: "outbound", notes: "Welcome! We're excited to work with you." } },
+                { label: "Support call", icon: Phone, vals: { channel: "call", direction: "inbound", outcome: "resolved" } },
+              ].map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button key={t.label} type="button" onClick={() => setForm((f) => ({ ...f, ...t.vals }))}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-300 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100 transition-colors">
+                    <Icon className="w-3 h-3" /> {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {!defaultCompanyId && (
             <div className="grid gap-2">
               <Label>Client</Label>

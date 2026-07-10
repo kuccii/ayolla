@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 import { useAuth } from "@/lib/AuthContext";
 import { Link } from "react-router-dom";
@@ -11,12 +11,13 @@ import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
 import { SkeletonStat, SkeletonList } from "@/components/common/SkeletonCard";
 import { useFetch } from "@/hooks/useFetch";
+import { useCompanies } from "@/hooks/useCompanies";
 import { TASK_STYLES, STAGE_STYLES, INTERACTION_STATUS_STYLES } from "@/lib/format";
 import {
   BarChart, Bar, XAxis, ResponsiveContainer, Tooltip,
 } from "recharts";
 import {
-  PhoneCall, ListChecks, Briefcase, TrendingUp, ArrowRight, Clock, CheckCircle2,
+  PhoneCall, ListChecks, Briefcase, TrendingUp, ArrowRight, Clock, CheckCircle2, Play, Square, Calendar, Phone,
 } from "lucide-react";
 import { differenceInDays, format, subDays, isSameDay } from "date-fns";
 
@@ -41,6 +42,31 @@ export default function AgentDashboard() {
     const unsubL = db.entities.Lead.subscribe(() => refetch());
     return () => { unsubI(); unsubT(); unsubL(); };
   }, [refetch, user?.id]);
+
+  const { companies } = useCompanies();
+
+  const [presence, setPresence] = useState(() => localStorage.getItem("opscore_presence") || "available");
+
+  useEffect(() => {
+    localStorage.setItem("opscore_presence", presence);
+  }, [presence]);
+
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerStartedAt, setTimerStartedAt] = useState(null);
+  const [timerElapsed, setTimerElapsed] = useState(0);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (timerRunning) {
+      const start = timerStartedAt;
+      timerRef.current = setInterval(() => {
+        setTimerElapsed(Math.floor((new Date() - start) / 1000));
+      }, 1000);
+      return () => clearInterval(timerRef.current);
+    }
+  }, [timerRunning, timerStartedAt]);
+
+  const [endCallForm, setEndCallForm] = useState({ show: false, channel: "call", notes: "", outcome: "connected" });
 
   if (loading) {
     return (
@@ -84,6 +110,67 @@ export default function AgentDashboard() {
     refetch();
   };
 
+  const companyName = (id) => companies.find((c) => c.id === id)?.name || "Unknown";
+
+  const formatTimer = (seconds) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const startCall = () => {
+    setTimerStartedAt(new Date());
+    setTimerElapsed(0);
+    setTimerRunning(true);
+    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected" });
+  };
+
+  const stopCall = () => {
+    clearInterval(timerRef.current);
+    setTimerRunning(false);
+    setEndCallForm({ ...endCallForm, show: true });
+  };
+
+  const cancelEndCall = () => {
+    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected" });
+    setTimerElapsed(0);
+    setTimerStartedAt(null);
+  };
+
+  const submitEndCall = async () => {
+    const now = new Date().toISOString();
+    await db.entities.Interaction.create({
+      agent_id: user.id,
+      started_at: timerStartedAt.toISOString(),
+      ended_at: now,
+      duration_seconds: timerElapsed,
+      channel: endCallForm.channel,
+      notes: endCallForm.notes,
+      outcome: endCallForm.outcome,
+      status: "completed",
+    });
+    setEndCallForm({ show: false, channel: "call", notes: "", outcome: "connected" });
+    setTimerElapsed(0);
+    setTimerStartedAt(null);
+    refetch();
+  };
+
+  const today = new Date();
+  const myDayOpenTasks = tasks.filter(
+    (t) => t.due_date && (t.status === "open" || t.status === "in_progress")
+  );
+  const overdueDayTasks = myDayOpenTasks.filter((t) => differenceInDays(new Date(t.due_date), today) < 0);
+  const dueTodayTasks = myDayOpenTasks.filter((t) => isSameDay(new Date(t.due_date), today));
+  const followUpLeads = leads.filter(
+    (l) => l.lifecycle_stage === "new" || l.lifecycle_stage === "contacted"
+  );
+
+  const myDayItems = [
+    ...overdueDayTasks.map((t) => ({ ...t, _type: "task", _priority: 0, _label: "Overdue" })),
+    ...dueTodayTasks.map((t) => ({ ...t, _type: "task", _priority: 1, _label: "Due today" })),
+    ...followUpLeads.map((l) => ({ ...l, _type: "lead", _priority: 2, _label: "Follow-up needed" })),
+  ].sort((a, b) => a._priority - b._priority).slice(0, 10);
+
   return (
     <div>
       <PageHeader title="My Dashboard" subtitle={`Welcome back, ${user?.full_name || "Agent"}. Here's your work today.`} />
@@ -104,6 +191,46 @@ export default function AgentDashboard() {
               <Bar dataKey="count" fill="#0f172a" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200">
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-slate-100">
+            <Calendar className="w-4 h-4 text-slate-600" />
+            <h2 className="font-semibold text-slate-900">My Day</h2>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Priority</span>
+          </div>
+          {myDayItems.length === 0 ? (
+            <EmptyState icon={CheckCircle2} title="All caught up!" description="No items for today." />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {myDayItems.map((item) => (
+                <div key={`${item._type}-${item.id}`} className="flex items-center gap-3 px-5 py-3">
+                  {item._type === "task" && (
+                    <button
+                      onClick={() => quickComplete(item.id)}
+                      className="w-5 h-5 rounded-md border-2 border-slate-300 hover:border-emerald-500 shrink-0 transition-colors"
+                    />
+                  )}
+                  {item._type === "lead" && (
+                    <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                      <PhoneCall className="w-3 h-3 text-blue-600" />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between flex-1 min-w-0">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 truncate">
+                        {item._type === "task" ? (item.description || "Untitled task") : (item.full_name || "Unknown")}
+                      </div>
+                      <div className="text-xs text-slate-400 truncate">{companyName(item.company_id)}</div>
+                    </div>
+                    <span className={`text-xs shrink-0 ml-2 ${item._priority === 0 ? "text-rose-500" : item._priority === 1 ? "text-amber-500" : "text-blue-500"}`}>
+                      {item._label}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {overdueTasks.length > 0 && (
@@ -142,7 +269,7 @@ export default function AgentDashboard() {
               </Link>
             </div>
             {interactions.length === 0 ? (
-              <EmptyState icon={PhoneCall} title="No interactions yet" />
+              <EmptyState icon={PhoneCall} title="No interactions yet" description="Log calls and messages to track your activity." />
             ) : (
               <div className="divide-y divide-slate-100">
                 {interactions.slice(0, 6).map((i) => (
@@ -166,7 +293,7 @@ export default function AgentDashboard() {
               </Link>
             </div>
             {openTasks.length === 0 ? (
-              <EmptyState icon={CheckCircle2} title="All caught up" description="No open tasks assigned to you." />
+              <EmptyState icon={CheckCircle2} title="All caught up" description="No open tasks assigned to you. Nice work!" />
             ) : (
               <div className="divide-y divide-slate-100">
                 {openTasks.slice(0, 6).map((t) => (
@@ -197,7 +324,7 @@ export default function AgentDashboard() {
             </Link>
           </div>
           {activeLeads.length === 0 ? (
-            <EmptyState icon={Briefcase} title="No active leads" />
+            <EmptyState icon={Briefcase} title="No active leads" description="Leads assigned to you will appear here." />
           ) : (
             <div className="divide-y divide-slate-100">
               {activeLeads.slice(0, 6).map((l) => (
@@ -208,7 +335,7 @@ export default function AgentDashboard() {
                     </div>
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-slate-900 truncate">{l.full_name || "Unknown"}</div>
-                      <div className="text-xs text-slate-400 truncate">{l.phone || l.email || "—"}</div>
+                      <div className="text-xs text-slate-400 truncate">{l.phone ? <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" /><a href={`tel:${l.phone}`} className="hover:text-indigo-600 underline decoration-dotted underline-offset-2">{l.phone}</a></span> : l.email || "—"}</div>
                     </div>
                   </div>
                   <StatusBadge value={l.lifecycle_stage} styles={STAGE_STYLES} />
@@ -216,6 +343,94 @@ export default function AgentDashboard() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="fixed bottom-4 right-4 z-50 w-64 bg-white rounded-xl border border-slate-200 shadow-lg p-3 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</span>
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${presence === "available" ? "bg-emerald-500" : presence === "busy" ? "bg-amber-500" : "bg-slate-400"}`} />
+              <select
+                value={presence}
+                onChange={(e) => setPresence(e.target.value)}
+                className="text-xs border border-slate-200 rounded-md px-2 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400"
+              >
+                <option value="available">Available</option>
+                <option value="busy">Busy</option>
+                <option value="away">Away</option>
+              </select>
+            </div>
+          </div>
+          <div className="border-t border-slate-100 pt-3">
+            {!timerRunning && !endCallForm.show && (
+              <button
+                onClick={startCall}
+                className="w-full flex items-center justify-center gap-2 text-sm font-medium bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg px-3 py-2 transition-colors"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                Start Call
+              </button>
+            )}
+            {timerRunning && (
+              <div className="space-y-2">
+                <div className="text-center">
+                  <span className="text-lg font-mono font-bold text-slate-900">{formatTimer(timerElapsed)}</span>
+                </div>
+                <button
+                  onClick={stopCall}
+                  className="w-full flex items-center justify-center gap-2 text-sm font-medium bg-rose-500 hover:bg-rose-600 text-white rounded-lg px-3 py-2 transition-colors"
+                >
+                  <Square className="w-3.5 h-3.5 fill-white" />
+                  End Call
+                </button>
+              </div>
+            )}
+            {endCallForm.show && (
+              <div className="space-y-2">
+                <select
+                  value={endCallForm.channel}
+                  onChange={(e) => setEndCallForm({ ...endCallForm, channel: e.target.value })}
+                  className="w-full text-xs border border-slate-200 rounded-md px-2 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                >
+                  <option value="call">Call</option>
+                  <option value="email">Email</option>
+                  <option value="sms">SMS</option>
+                </select>
+                <select
+                  value={endCallForm.outcome}
+                  onChange={(e) => setEndCallForm({ ...endCallForm, outcome: e.target.value })}
+                  className="w-full text-xs border border-slate-200 rounded-md px-2 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                >
+                  <option value="connected">Connected</option>
+                  <option value="no_answer">No Answer</option>
+                  <option value="voicemail">Voicemail</option>
+                  <option value="not_interested">Not Interested</option>
+                  <option value="follow_up">Follow Up</option>
+                </select>
+                <textarea
+                  value={endCallForm.notes}
+                  onChange={(e) => setEndCallForm({ ...endCallForm, notes: e.target.value })}
+                  placeholder="Notes..."
+                  rows={2}
+                  className="w-full text-xs border border-slate-200 rounded-md px-2 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400 resize-none"
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={cancelEndCall}
+                    className="flex-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg px-2 py-1.5 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={submitEndCall}
+                    className="flex-1 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white rounded-lg px-2 py-1.5 transition-colors"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

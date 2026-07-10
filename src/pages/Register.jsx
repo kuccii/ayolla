@@ -42,11 +42,8 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      const result = await db.auth.verifyOtp({ email, otpCode });
-      if (result?.access_token) {
-        db.auth.setToken(result.access_token);
-      }
-      window.location.href = "/";
+      await db.auth.verifyOtp({ email, otpCode });
+      window.location.href = "/register/complete";
     } catch (err) {
       setError(err.message || "Invalid verification code");
     } finally {
