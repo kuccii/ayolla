@@ -230,44 +230,52 @@ export const db = {
     Core: {
       async UploadFile({ file, fileName }) {
         const filePath = `${crypto.randomUUID()}-${Date.now()}-${fileName || file.name}`;
+        let bucketId = 'company_files';
         const { data, error } = await supabase.storage
-          .from('company-files')
+          .from(bucketId)
           .upload(filePath, file);
-        if (error) throw error;
+        if (error) {
+          bucketId = 'company-files';
+          const { data: d2, error: e2 } = await supabase.storage
+            .from(bucketId)
+            .upload(filePath, file);
+          if (e2) throw e2;
+        }
         const { data: { publicUrl } } = supabase.storage
-          .from('company-files')
+          .from(bucketId)
           .getPublicUrl(filePath);
         return { file_url: publicUrl };
       },
 
-      async TranscribeAudio({ audio_url }) {
+      async TranscribeAudio({ audio_url, interaction_id }) {
         try {
           const result = await transcribeAudio(audio_url);
-          const { data: interactions } = await supabase
+          const id = interaction_id || await supabase
             .from('interactions')
             .select('id')
             .eq('recording_url', audio_url)
-            .limit(1);
-          if (interactions && interactions.length > 0) {
+            .limit(1)
+            .then(r => r.data?.[0]?.id);
+          if (id) {
             await supabase
               .from('interactions')
               .update({ transcript: result.transcript, transcript_status: 'completed' })
-              .eq('id', interactions[0].id);
+              .eq('id', id);
           }
           return result;
         } catch (err) {
-          const { data: interactions } = await supabase
+          const id = interaction_id || await supabase
             .from('interactions')
             .select('id')
             .eq('recording_url', audio_url)
-            .limit(1);
-          if (interactions && interactions.length > 0) {
+            .limit(1)
+            .then(r => r.data?.[0]?.id);
+          if (id) {
             await supabase
               .from('interactions')
               .update({ transcript_status: 'failed' })
-              .eq('id', interactions[0].id);
+              .eq('id', id);
           }
-          throw err;
         }
       },
 

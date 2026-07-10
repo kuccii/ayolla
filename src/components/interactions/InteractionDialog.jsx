@@ -86,22 +86,11 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
     };
 
     if (isEditing) {
-      // Update existing interaction
       await db.entities.Interaction.update(interaction.id, payload);
-      // If a new recording was added, queue transcription
       if (form.recording_url && form.recording_url !== interaction.recording_url) {
-        db.integrations.Core.TranscribeAudio({ audio_url: form.recording_url })
-          .then((res) => {
-            const transcript = typeof res === "string" ? res : res?.text || res?.transcript || "";
-            db.entities.Interaction.update(interaction.id, { transcript, transcript_status: "completed" })
-              .then(() => onSaved?.());
-          })
-          .catch(() => {
-            db.entities.Interaction.update(interaction.id, { transcript_status: "failed" });
-          });
+        db.integrations.Core.TranscribeAudio({ audio_url: form.recording_url, interaction_id: interaction.id });
       }
     } else {
-      // Create new interaction
       const user = await db.auth.me();
       const created = await db.entities.Interaction.create({
         ...payload,
@@ -110,15 +99,7 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
       });
 
       if (form.recording_url) {
-        db.integrations.Core.TranscribeAudio({ audio_url: form.recording_url })
-          .then((res) => {
-            const transcript = typeof res === "string" ? res : res?.text || res?.transcript || "";
-            db.entities.Interaction.update(created.id, { transcript, transcript_status: "completed" })
-              .then(() => onSaved?.());
-          })
-          .catch(() => {
-            db.entities.Interaction.update(created.id, { transcript_status: "failed" });
-          });
+        db.integrations.Core.TranscribeAudio({ audio_url: form.recording_url, interaction_id: created.id });
       }
 
       if (form.outcome === "follow_up_needed") {

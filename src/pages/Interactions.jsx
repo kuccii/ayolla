@@ -126,6 +126,7 @@ export default function Interactions() {
                   interaction={i}
                   companyName={companyName(i.company_id)}
                   onEdit={() => { setEditing(i); setDialog(true); }}
+                  onTranscribeRetry={load}
                 />
                 <button
                   onClick={() => setDeleteTarget(i)}

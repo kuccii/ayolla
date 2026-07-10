@@ -1,10 +1,12 @@
+import { db } from '@/lib/db';
+
 import React, { useState } from "react";
 import StatusBadge from "@/components/common/StatusBadge";
 import { fmtDuration } from "@/lib/format";
 import { format } from "date-fns";
 import {
   PhoneCall, Mail, MessageSquare, Share2, Smartphone,
-  ArrowUpRight, ArrowDownLeft, Mic, FileText, Loader2, ChevronDown, Pencil,
+  ArrowUpRight, ArrowDownLeft, Mic, FileText, Loader2, ChevronDown, Pencil, RefreshCw,
 } from "lucide-react";
 
 const CHANNEL_ICON = { call: PhoneCall, email: Mail, sms: Smartphone, chat: MessageSquare, social: Share2 };
@@ -18,13 +20,25 @@ const OUTCOME_STYLES = {
   n_a: "bg-slate-100 text-slate-500 border-slate-200",
 };
 
-export default function InteractionRow({ interaction, companyName, showCompany = true, onEdit }) {
+export default function InteractionRow({ interaction, companyName, showCompany = true, onEdit, onTranscribeRetry }) {
   const [expanded, setExpanded] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const Icon = CHANNEL_ICON[interaction.channel] || PhoneCall;
   const Dir = interaction.direction === "inbound" ? ArrowDownLeft : ArrowUpRight;
   const hasTranscript = interaction.transcript && interaction.transcript.trim().length > 0;
   const isTranscribing = interaction.transcript_status === "pending";
-  const showTranscriptToggle = hasTranscript || isTranscribing;
+  const isFailed = interaction.transcript_status === "failed";
+  const showTranscriptToggle = hasTranscript || isTranscribing || isFailed;
+
+  const handleRetry = async (e) => {
+    e.stopPropagation();
+    setRetrying(true);
+    try {
+      await db.integrations.Core.TranscribeAudio({ audio_url: interaction.recording_url, interaction_id: interaction.id });
+    } catch {}
+    setRetrying(false);
+    onTranscribeRetry?.();
+  };
 
   return (
     <div className="hover:bg-slate-50">
@@ -45,16 +59,32 @@ export default function InteractionRow({ interaction, companyName, showCompany =
           </div>
         </div>
         {showTranscriptToggle && (
-          <button
-            onClick={() => setExpanded((e) => !e)}
-            className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 mr-2"
-          >
-            {isTranscribing ? (
-              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Transcribing</>
-            ) : (
-              <><FileText className="w-3.5 h-3.5" /> Transcript <ChevronDown className={`w-3 h-3 transition-transform ${expanded ? "rotate-180" : ""}`} /></>
+          <div className="flex items-center gap-1 mr-2">
+            {isFailed && (
+              <button
+                onClick={handleRetry}
+                disabled={retrying}
+                className="inline-flex items-center gap-1 text-xs text-rose-500 hover:text-rose-700"
+                title="Retry transcription"
+              >
+                {retrying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{retrying ? "Retrying..." : "Failed"}</span>
+              </button>
             )}
-          </button>
+            {isTranscribing && (
+              <span className="inline-flex items-center gap-1 text-xs text-amber-600">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Transcribing
+              </span>
+            )}
+            {hasTranscript && (
+              <button
+                onClick={() => setExpanded((e) => !e)}
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900"
+              >
+                <FileText className="w-3.5 h-3.5" /> Transcript <ChevronDown className={`w-3 h-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
+              </button>
+            )}
+          </div>
         )}
         {onEdit && (
           <button
