@@ -58,16 +58,6 @@ export default function Leads() {
 
   const companyName = (id) => companies.find((c) => c.id === id)?.display_name || "—";
 
-  const groupedByStage = useMemo(() => {
-    const groups = {};
-    STAGES.forEach((s) => { groups[s] = []; });
-    filtered.forEach((l) => {
-      const stage = l.lifecycle_stage || "new";
-      if (groups[stage]) groups[stage].push(l);
-    });
-    return groups;
-  }, [filtered]);
-
   const filtered = useMemo(() => {
     let result = filter === "all" ? leads : leads.filter((l) => l.company_id === filter);
     if (q.trim()) {
@@ -81,6 +71,16 @@ export default function Leads() {
     }
     return result;
   }, [leads, filter, q, companies]);
+
+  const groupedByStage = useMemo(() => {
+    const groups = {};
+    STAGES.forEach((s) => { groups[s] = []; });
+    filtered.forEach((l) => {
+      const stage = l.lifecycle_stage || "new";
+      if (groups[stage]) groups[stage].push(l);
+    });
+    return groups;
+  }, [filtered]);
 
   return (
     <div>

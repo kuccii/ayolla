@@ -335,7 +335,7 @@ export default function AgentDashboard() {
                     </div>
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-slate-900 truncate">{l.full_name || "Unknown"}</div>
-                      <div className="text-xs text-slate-400 truncate">{l.phone ? <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" /><a href={`tel:${l.phone}`} className="hover:text-indigo-600 underline decoration-dotted underline-offset-2">{l.phone}</a></span> : l.email || "—"}</div>
+                      <div className="text-xs text-slate-400 truncate">{l.phone ? <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" /><span onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `tel:${l.phone}`; }} className="hover:text-indigo-600 underline decoration-dotted underline-offset-2 cursor-pointer">{l.phone}</span></span> : l.email || "—"}</div>
                     </div>
                   </div>
                   <StatusBadge value={l.lifecycle_stage} styles={STAGE_STYLES} />
