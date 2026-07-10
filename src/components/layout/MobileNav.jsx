@@ -31,12 +31,12 @@ export default function MobileNav() {
           to={item.to}
           end={item.end}
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center gap-0.5 py-2.5 flex-1 text-[10px] font-medium ${
+            `flex flex-col items-center justify-center gap-0.5 py-2.5 flex-1 text-[10px] font-medium active:bg-slate-100 min-h-[56px] ${
               isActive ? "text-slate-900" : "text-slate-400"
             }`
           }
         >
-          <item.icon className="w-5 h-5" />
+          <item.icon className="w-6 h-6" />
           {item.label}
         </NavLink>
       ))}

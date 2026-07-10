@@ -138,17 +138,17 @@ export default function CompanyDetail() {
         </div>
 
         <Tabs defaultValue="360">
-          <TabsList>
-            <TabsTrigger value="360">360</TabsTrigger>
-            <TabsTrigger value="activity">Activity</TabsTrigger>
-            <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
-            <TabsTrigger value="leads">Leads</TabsTrigger>
-            <TabsTrigger value="contacts">Contacts</TabsTrigger>
-            <TabsTrigger value="hub"><FolderOpen className="w-3.5 h-3.5 mr-1 inline" />Hub</TabsTrigger>
+          <TabsList className="w-full overflow-x-auto flex-nowrap justify-start md:justify-center gap-0">
+            <TabsTrigger value="360" className="whitespace-nowrap">360</TabsTrigger>
+            <TabsTrigger value="activity" className="whitespace-nowrap">Activity</TabsTrigger>
+            <TabsTrigger value="campaigns" className="whitespace-nowrap">Campaigns</TabsTrigger>
+            <TabsTrigger value="leads" className="whitespace-nowrap">Leads</TabsTrigger>
+            <TabsTrigger value="contacts" className="whitespace-nowrap">Contacts</TabsTrigger>
+            <TabsTrigger value="hub" className="whitespace-nowrap"><FolderOpen className="w-3.5 h-3.5 mr-1 inline" />Hub</TabsTrigger>
           </TabsList>
 
           <TabsContent value="360" className="mt-4 space-y-6">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <StatCard label="Total Interactions" value={interactions.length} icon={PhoneCall} />
               <StatCard label="Active Leads" value={leads.filter((l) => !["lost", "customer"].includes(l.lifecycle_stage)).length} icon={Target} />
               <StatCard label="Open Tasks" value={followUpTasks.filter((t) => t.status !== "done" && t.status !== "cancelled").length} icon={ListTodo} />

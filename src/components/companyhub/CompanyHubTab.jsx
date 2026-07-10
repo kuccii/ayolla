@@ -100,7 +100,7 @@ export default function CompanyHubTab({ companyId }) {
                     </div>
                     <p className="text-sm text-slate-500 mt-1 whitespace-pre-wrap line-clamp-3">{g.content}</p>
                   </div>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                     <Button size="icon" variant="ghost" onClick={() => { setEditGuideline(g); setGuidelineDialog(true); }}>
                       <Pencil className="w-3.5 h-3.5" />
                     </Button>
@@ -139,7 +139,7 @@ export default function CompanyHubTab({ companyId }) {
                       <div className="text-xs text-slate-400 truncate">{q.description}</div>
                     </div>
                   </button>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                     <Button size="icon" variant="ghost" onClick={() => { setEditQ(q); setQDialog(true); }}>
                       <Pencil className="w-3.5 h-3.5" />
                     </Button>
@@ -204,7 +204,7 @@ export default function CompanyHubTab({ companyId }) {
                       {d.created_at && ` · ${format(new Date(d.created_at), "MMM d, yyyy")}`}
                     </div>
                   </div>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                     <Button size="icon" variant="ghost" onClick={() => { setEditDoc(d); setDocDialog(true); }}>
                       <Pencil className="w-3.5 h-3.5" />
                     </Button>

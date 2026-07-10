@@ -169,7 +169,7 @@ export default function Tasks() {
                   <StatusBadge value={t.status} styles={TASK_STYLES} />
                   <button
                     onClick={() => setDeleteTarget(t)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md text-slate-300 hover:text-rose-500 hover:bg-rose-50 shrink-0"
+                    className="lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-1.5 rounded-md text-slate-300 hover:text-rose-500 hover:bg-rose-50 shrink-0"
                     title="Delete task"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

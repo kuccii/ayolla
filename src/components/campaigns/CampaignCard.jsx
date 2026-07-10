@@ -28,7 +28,7 @@ export default function CampaignCard({ campaign, companyName, interactions, onCh
       </div>
       {campaign.goal && <p className="text-sm text-slate-500 mt-2 line-clamp-2">{campaign.goal}</p>}
 
-      <div className="grid grid-cols-3 gap-2 mt-4 text-center">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 text-center">
         <div className="rounded-lg bg-slate-50 py-2.5">
           <div className="text-lg font-semibold text-slate-900">{ci.length}</div>
           <div className="text-[11px] text-slate-400">Interactions</div>

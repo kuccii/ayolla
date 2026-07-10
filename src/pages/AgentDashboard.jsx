@@ -350,7 +350,7 @@ export default function AgentDashboard() {
           )}
         </div>
 
-        <div className="fixed bottom-4 right-4 z-50 w-64 bg-white rounded-xl border border-slate-200 shadow-lg p-3 space-y-3">
+        <div className="fixed bottom-20 lg:bottom-4 left-4 right-4 sm:left-auto sm:w-64 z-50 bg-white rounded-xl border border-slate-200 shadow-lg p-3 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</span>
             <div className="flex items-center gap-2">

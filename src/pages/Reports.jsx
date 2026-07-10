@@ -173,15 +173,15 @@ export default function Reports() {
           </div>
           <div className="grid gap-1.5">
             <label className="text-xs text-slate-500">From</label>
-            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full sm:w-40" />
           </div>
           <div className="grid gap-1.5">
             <label className="text-xs text-slate-500">To</label>
-            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
+            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full sm:w-40" />
           </div>
           <div className="grid gap-1.5">
             <label className="text-xs text-slate-500">Audience</label>
-            <div className="flex rounded-lg border border-slate-200 p-0.5">
+            <div className="flex rounded-lg border border-slate-200 p-0.5 w-full sm:w-auto">
               {["internal", "client"].map((v) => (
                 <button key={v} onClick={() => setView(v)}
                   className={`px-3 py-1.5 rounded-md text-sm font-medium capitalize transition-colors ${

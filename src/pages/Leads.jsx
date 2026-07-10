@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 
 import { useCompanies } from "@/hooks/useCompanies";
 import PageHeader from "@/components/layout/PageHeader";
@@ -32,6 +32,16 @@ export default function Leads() {
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const [viewMode, setViewMode] = useState("list");
+  const mqRef = useRef(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    mqRef.current = mq;
+    if (mq.matches) setViewMode("list");
+    const handler = (e) => { if (e.matches) setViewMode("list"); };
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
 
   const STAGES = ["new", "contacted", "qualified", "customer", "lost"];
 
@@ -113,12 +123,12 @@ export default function Leads() {
           </div>
           <div className="flex rounded-lg border border-slate-200 overflow-hidden">
             <button onClick={() => setViewMode("list")}
-              className={`p-2 ${viewMode === "list" ? "bg-slate-900 text-white" : "bg-white text-slate-400 hover:text-slate-600"}`}
+              className={`p-2.5 ${viewMode === "list" ? "bg-slate-900 text-white" : "bg-white text-slate-400 hover:text-slate-600"}`}
               title="List view">
               <LayoutList className="w-4 h-4" />
             </button>
             <button onClick={() => setViewMode("kanban")}
-              className={`p-2 ${viewMode === "kanban" ? "bg-slate-900 text-white" : "bg-white text-slate-400 hover:text-slate-600"}`}
+              className={`p-2.5 ${viewMode === "kanban" ? "bg-slate-900 text-white" : "bg-white text-slate-400 hover:text-slate-600"}`}
               title="Kanban view">
               <Columns3 className="w-4 h-4" />
             </button>

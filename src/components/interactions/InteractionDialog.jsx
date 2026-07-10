@@ -159,7 +159,7 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
               </Select>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label>Direction</Label>
               <Select value={form.direction} onValueChange={(v) => set("direction", v)}>
@@ -179,7 +179,7 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
               </Select>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label>Lead</Label>
               <Select value={form.lead_id} onValueChange={(v) => set("lead_id", v)} disabled={!companyId}>
@@ -199,7 +199,7 @@ export default function InteractionDialog({ open, onOpenChange, interaction, com
               </Select>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label>Status</Label>
               <Select value={form.status} onValueChange={(v) => set("status", v)}>

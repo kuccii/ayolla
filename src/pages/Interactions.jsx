@@ -130,7 +130,7 @@ export default function Interactions() {
                 />
                 <button
                   onClick={() => setDeleteTarget(i)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-rose-50 text-slate-300 hover:text-rose-500"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-rose-50 text-slate-300 hover:text-rose-500"
                   title="Delete interaction"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

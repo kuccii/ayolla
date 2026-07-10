@@ -42,7 +42,7 @@ export default function InteractionRow({ interaction, companyName, showCompany =
 
   return (
     <div className="hover:bg-slate-50">
-      <div className="flex items-center gap-3 px-5 py-3.5">
+      <div className="flex items-center gap-3 px-3 sm:px-5 py-3.5">
         <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
           <Icon className="w-4 h-4 text-slate-500" />
         </div>
@@ -69,6 +69,7 @@ export default function InteractionRow({ interaction, companyName, showCompany =
               >
                 {retrying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                 <span className="hidden sm:inline">{retrying ? "Retrying..." : "Failed"}</span>
+                <span className="sm:hidden text-[10px]">{retrying ? "..." : "Fail"}</span>
               </button>
             )}
             {isTranscribing && (
